@@ -11,12 +11,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: wr840n-v6x-\${{ github.ref }}
+  group: wr840n-v6x-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Build \${{ matrix.profile }}
+    name: Build ${{ matrix.profile }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     strategy:
@@ -62,19 +62,19 @@ jobs:
 
       - name: Configure firmware
         env:
-          PROFILE: \${{ matrix.profile }}
+          PROFILE: ${{ matrix.profile }}
         run: |
           cat > .config <<EOF
           CONFIG_TARGET_ramips=y
           CONFIG_TARGET_ramips_mt76x8=y
-          CONFIG_TARGET_ramips_mt76x8_DEVICE_\${PROFILE}=y
+          CONFIG_TARGET_ramips_mt76x8_DEVICE_${PROFILE}=y
           CONFIG_PACKAGE_ppp=y
           CONFIG_PACKAGE_ppp-mod-pppoe=y
           CONFIG_PACKAGE_kmod-pppoe=y
           EOF
           make defconfig
           grep -E 'CONFIG_TARGET_ramips_mt76x8_DEVICE_|CONFIG_PACKAGE_(ppp|ppp-mod-pppoe|kmod-pppoe)=' .config
-          grep -q "^CONFIG_TARGET_ramips_mt76x8_DEVICE_\${PROFILE}=y$" .config
+          grep -q "^CONFIG_TARGET_ramips_mt76x8_DEVICE_${PROFILE}=y$" .config
 
       - name: Download sources
         run: make download -j8
@@ -85,7 +85,7 @@ jobs:
       - name: Collect firmware and build metadata
         if: always()
         env:
-          PROFILE: \${{ matrix.profile }}
+          PROFILE: ${{ matrix.profile }}
         run: |
           mkdir -p output
           if [ -d bin/targets/ramips/mt76x8 ]; then
@@ -106,7 +106,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: wr840n-\${{ matrix.profile }}-\${{ github.sha }}
+          name: wr840n-${{ matrix.profile }}-${{ github.sha }}
           path: output/
           if-no-files-found: warn
           retention-days: 30
