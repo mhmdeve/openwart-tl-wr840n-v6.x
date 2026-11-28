@@ -15,3 +15,6 @@ define Profile/Default/Description
 	Default package set compatible with most boards.
 endef
 $(eval $(call Profile,Default))
+
+# Device profile aliases are generated from TARGET_DEVICES; this file only
+# defines the shared default package profile for the mt76x8 subtarget.
