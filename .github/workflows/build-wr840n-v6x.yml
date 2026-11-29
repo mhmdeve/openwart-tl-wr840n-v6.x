@@ -78,10 +78,6 @@ jobs:
           CONFIG_PACKAGE_uhttpd=y
           CONFIG_PACKAGE_uhttpd-mod-ubus=y
           CONFIG_PACKAGE_luci=y
-          CONFIG_PACKAGE_luci-base=y
-          CONFIG_PACKAGE_luci-mod-admin-full=y
-          CONFIG_PACKAGE_luci-theme-bootstrap=y
-          CONFIG_PACKAGE_luci-app-firewall=y
           EOF
           make defconfig
           grep -E 'CONFIG_TARGET_ramips_mt76x8_DEVICE_|CONFIG_PACKAGE_(ppp|ppp-mod-pppoe|kmod-pppoe|luci|luci-base|luci-mod-admin-full|luci-theme-bootstrap|luci-app-firewall|uhttpd|uhttpd-mod-ubus)=' .config
