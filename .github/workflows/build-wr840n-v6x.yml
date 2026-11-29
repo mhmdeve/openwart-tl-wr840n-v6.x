@@ -84,9 +84,10 @@ jobs:
           CONFIG_PACKAGE_luci-app-firewall=y
           EOF
           make defconfig
-          grep -E 'CONFIG_TARGET_ramips_mt76x8_DEVICE_|CONFIG_PACKAGE_(ppp|ppp-mod-pppoe|kmod-pppoe)=' .config
+          grep -E 'CONFIG_TARGET_ramips_mt76x8_DEVICE_|CONFIG_PACKAGE_(ppp|ppp-mod-pppoe|kmod-pppoe|luci|luci-base|luci-mod-admin-full|luci-theme-bootstrap|luci-app-firewall|uhttpd|uhttpd-mod-ubus)=' .config
           grep -q "^CONFIG_TARGET_ramips_mt76x8_DEVICE_${PROFILE}=y$" .config
-          grep -q '^CONFIG_PACKAGE_luci=y
+          grep -q '^CONFIG_PACKAGE_luci=y$' .config
+          grep -q '^CONFIG_PACKAGE_uhttpd=y$' .config
       - name: Download sources
         run: make download -j8
 
