@@ -31,13 +31,12 @@ ramips_setup_interfaces()
 	local board="$1"
 
 	case $board in
-
 	tplink,tl-wr840n-v6|\
 	tplink,tl-wr840n-v6.2)
 		ucidef_add_switch "switch0" \
 			"0:lan" "1:lan" "2:lan" "3:lan" "4:wan" "6@eth0"
 		;;
-	case $board in
+	11acnas|\
 	11acnas|\
 	d-team,newifi-d2|\
 	dir-615-h1|\
