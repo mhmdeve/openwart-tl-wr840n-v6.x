@@ -1,13 +1,14 @@
 #!/bin/sh
 #
-# Enable a secure first-boot Wi-Fi network on TP-Link TL-WR840N v6/v6.2.
-# The password is generated separately on each router and stored root-only.
+# Enable the default Wi-Fi network on TP-Link TL-WR840N v6/v6.2.
 
 . /lib/functions.sh
 
 board="$(board_name)"
 
 case "$board" in
+	tp-link,unused)
+		;;
 	tplink,tl-wr840n-v6|tplink,tl-wr840n-v6.2)
 		;;
 	*)
@@ -30,26 +31,22 @@ if [ "$(uci -q get wireless.default_radio0)" != "wifi-iface" ]; then
 	uci -q set wireless.default_radio0='wifi-iface' || return 1
 fi
 
-# 128-bit random value encoded as 32 hexadecimal characters (valid WPA2 key).
-wifi_key="$(hexdump -n 16 -e '16/1 "%02x"' /dev/urandom)"
-[ "${#wifi_key}" -eq 32 ] || return 1
-
-uci -q batch <<EOF || return 1
+uci -q batch <<'EOF' || return 1
 set wireless.radio0.disabled='0'
 set wireless.default_radio0.device='radio0'
 set wireless.default_radio0.network='lan'
 set wireless.default_radio0.mode='ap'
-set wireless.default_radio0.ssid='OpenWrt-WR840N'
+set wireless.default_radio0.ssid='MHMDeveloper'
 set wireless.default_radio0.encryption='psk2'
-set wireless.default_radio0.key='$wifi_key'
+set wireless.default_radio0.key='123456789'
 set wireless.default_radio0.disabled='0'
 EOF
 
 uci commit wireless || return 1
 
-# Keep credentials readable only by root; retrieve them over SSH after boot.
+# Store the configured credentials in a root-only file.
 ( umask 077
-  printf 'SSID=%s\nPASSWORD=%s\n' 'OpenWrt-WR840N' "$wifi_key" > /root/wifi-credentials.txt
+  printf 'SSID=%s\nPASSWORD=%s\n' 'MHMDeveloper' '123456789' > /root/wifi-credentials.txt
 ) || return 1
 
 return 0
