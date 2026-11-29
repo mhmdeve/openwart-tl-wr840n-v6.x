@@ -14,6 +14,14 @@ case "$board" in
 		;;
 esac
 
+# Set the initial LAN address before creating the first-boot configuration.
+uci -q batch <<'EOF' || return 1
+set network.lan.proto='static'
+set network.lan.ipaddr='192.168.10.1'
+set network.lan.netmask='255.255.255.0'
+EOF
+uci commit network || return 1
+
 # The mac80211 detect script creates radio0/default_radio0 from the detected PHY.
 [ -x /sbin/wifi ] || return 1
 
