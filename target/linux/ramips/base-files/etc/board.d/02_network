@@ -37,7 +37,6 @@ ramips_setup_interfaces()
 			"0:lan" "1:lan" "2:lan" "3:lan" "4:wan" "6@eth0"
 		;;
 	11acnas|\
-	11acnas|\
 	d-team,newifi-d2|\
 	dir-615-h1|\
 	w2914nsv2|\
