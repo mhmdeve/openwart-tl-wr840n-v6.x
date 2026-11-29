@@ -75,10 +75,89 @@ jobs:
           CONFIG_PACKAGE_ppp=y
           CONFIG_PACKAGE_ppp-mod-pppoe=y
           CONFIG_PACKAGE_kmod-pppoe=y
+          CONFIG_PACKAGE_uhttpd=y
+          CONFIG_PACKAGE_uhttpd-mod-ubus=y
+          CONFIG_PACKAGE_luci=y
+          CONFIG_PACKAGE_luci-base=y
+          CONFIG_PACKAGE_luci-mod-admin-full=y
+          CONFIG_PACKAGE_luci-theme-bootstrap=y
+          CONFIG_PACKAGE_luci-app-firewall=y
           EOF
           make defconfig
           grep -E 'CONFIG_TARGET_ramips_mt76x8_DEVICE_|CONFIG_PACKAGE_(ppp|ppp-mod-pppoe|kmod-pppoe)=' .config
           grep -q "^CONFIG_TARGET_ramips_mt76x8_DEVICE_${PROFILE}=y$" .config
+          grep -q '^CONFIG_PACKAGE_luci=y
+      - name: Download sources
+        run: make download -j8
+
+      - name: Build firmware
+        run: make -j2 V=s
+
+      - name: Collect firmware and build metadata
+        if: always()
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          mkdir -p output
+          if [ -d bin/targets/ramips/mt76x8 ]; then
+            find bin/targets/ramips/mt76x8 -maxdepth 1 -type f \
+              \( -name '*.bin' -o -name '*.manifest' -o -name 'sha256sums' -o -name '*.json' \) \
+              -exec cp -v {} output/ \;
+          fi
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "Profile: $PROFILE"
+            echo "Build date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+            echo "Artifacts:"
+            ls -lh output || true
+          } > output/BUILD-INFO.txt
+
+      - name: Upload firmware artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wr840n-${{ matrix.profile }}-${{ github.sha }}
+          path: output/
+          if-no-files-found: warn
+          retention-days: 30
+ .config
+          grep -q '^CONFIG_PACKAGE_uhttpd=y
+      - name: Download sources
+        run: make download -j8
+
+      - name: Build firmware
+        run: make -j2 V=s
+
+      - name: Collect firmware and build metadata
+        if: always()
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          mkdir -p output
+          if [ -d bin/targets/ramips/mt76x8 ]; then
+            find bin/targets/ramips/mt76x8 -maxdepth 1 -type f \
+              \( -name '*.bin' -o -name '*.manifest' -o -name 'sha256sums' -o -name '*.json' \) \
+              -exec cp -v {} output/ \;
+          fi
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "Profile: $PROFILE"
+            echo "Build date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+            echo "Artifacts:"
+            ls -lh output || true
+          } > output/BUILD-INFO.txt
+
+      - name: Upload firmware artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wr840n-${{ matrix.profile }}-${{ github.sha }}
+          path: output/
+          if-no-files-found: warn
+          retention-days: 30
+ .config
 
       - name: Download sources
         run: make download -j8
