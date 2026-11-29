@@ -1,0 +1,53 @@
+#!/bin/sh
+#
+# Enable a secure first-boot Wi-Fi network on TP-Link TL-WR840N v6/v6.2.
+# The password is generated separately on each router and stored root-only.
+
+board="$(board_name)"
+
+case "$board" in
+	tplink,tl-wr840n-v6|tplink,tl-wr840n-v6.2)
+		;;
+	*)
+		return 0
+		;;
+esac
+
+# The mac80211 detect script creates radio0/default_radio0 from the detected PHY.
+[ -x /sbin/wifi ] || return 1
+
+if [ ! -s /etc/config/wireless ]; then
+	/sbin/wifi config
+fi
+
+[ -s /etc/config/wireless ] || return 1
+[ "$(uci -q get wireless.radio0)" = "wifi-device" ] || return 1
+
+# Create the AP section if detection created the radio but not its interface.
+if [ "$(uci -q get wireless.default_radio0)" != "wifi-iface" ]; then
+	uci -q set wireless.default_radio0='wifi-iface' || return 1
+fi
+
+# 64-bit random value encoded as 16 hexadecimal characters (valid WPA2 key).
+wifi_key="$(hexdump -n 8 -e '8/1 "%02x"' /dev/urandom)"
+[ "${#wifi_key}" -eq 16 ] || return 1
+
+uci -q batch <<EOF || return 1
+set wireless.radio0.disabled='0'
+set wireless.default_radio0.device='radio0'
+set wireless.default_radio0.network='lan'
+set wireless.default_radio0.mode='ap'
+set wireless.default_radio0.ssid='OpenWrt-WR840N'
+set wireless.default_radio0.encryption='psk2'
+set wireless.default_radio0.key='$wifi_key'
+set wireless.default_radio0.disabled='0'
+EOF
+
+uci commit wireless || return 1
+
+# Keep credentials readable only by root; retrieve them over SSH after boot.
+( umask 077
+  printf 'SSID=%s\nPASSWORD=%s\n' 'OpenWrt-WR840N' "$wifi_key" > /root/wifi-credentials.txt
+) || return 1
+
+return 0
