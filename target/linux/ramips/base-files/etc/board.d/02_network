@@ -31,11 +31,6 @@ ramips_setup_interfaces()
 	local board="$1"
 
 	case $board in
-	tplink,tl-wr840n-v6|\
-	tplink,tl-wr840n-v6.2)
-		ucidef_add_switch "switch0" \
-			"0:lan" "1:lan" "2:lan" "3:lan" "4:wan" "6@eth0"
-		;;
 	11acnas|\
 	d-team,newifi-d2|\
 	dir-615-h1|\
@@ -250,6 +245,8 @@ ramips_setup_interfaces()
 	tplink,tl-wr842n-v5|\
 	tl-wr840n-v4|\
 	tl-wr840n-v5|\
+	plink,tl-wr840n-v6|\
+	tplink,tl-wr840n-v6.2|\
 	tl-wr841n-v13|\
 	u7628-01-128M-16M|\
 	ubnt-erx|\
